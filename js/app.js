@@ -365,6 +365,7 @@
           ${due ? `<button class="btn ghost" type="button" data-act="review">${t('reviewCount', { n: Math.min(due, REVIEW_SIZE) })}</button>` : ''}
           ${done ? `<button class="btn ghost" type="button" data-act="mix">${t('mix')}</button>` : ''}
           ${next ? `<button class="btn ghost" type="button" data-act="topics">${t('chooseTopic')}</button>` : ''}
+          <button class="btn ghost" type="button" data-act="plan">${t('planPage')}</button>
         </div>
         ${
           started
@@ -434,6 +435,67 @@
       </main>`;
     animateWords(app);
     ($('.lrow.current .lstart', app) ?? $('.topic-head', app))?.focus({ preventScroll: true });
+  }
+
+  // Plan ---------------------------------------------------------------------
+
+  function renderPlan() {
+    const days = JM.plan;
+    const other = state.lang === 'es' ? 'en' : 'es';
+    const progress = day => day.l.map(id => state.done.has(id));
+    const finished = day => day.l.length > 0 && progress(day).every(Boolean);
+    const current = days.findIndex(day => day.l.length && !finished(day));
+    const doneDays = days.filter(finished).length;
+    setBar(doneDays / days.filter(day => day.l.length).length);
+
+    const chip = (url, label, tag) =>
+      `<a class="chip plan-chip" href="${url}" target="_blank" rel="noopener noreferrer">${tag ? `<b>${tag}</b>` : ''}${esc(label)}</a>`;
+
+    const sections = days.map((day, d) => {
+      const items = day.l.map(findLesson).filter(Boolean);
+      const isOpen = d === (current < 0 ? days.length - 1 : current);
+      const rows = items
+        .map((lesson, i) => {
+          const cls = state.done.has(lesson.id) ? 'done' : '';
+          return `
+            <div class="lrow ${cls}" style="--i:${i}">
+              <button class="lstart" type="button" data-act="open" data-id="${lesson.id}">
+                <span class="n">${pad(lessonNumber(lesson))}</span>
+                <span class="lt">${esc(lesson.title)}</span>
+                <span class="state">${icons.check(12)}</span>
+              </button>
+            </div>`;
+        })
+        .join('');
+      const videos = [...day[state.lang].map(v => [v, state.lang]), ...day[other].map(v => [v, other])]
+        .map(([v, lang]) => chip(v.u, `${v.n} · ${v.m}`, lang.toUpperCase()))
+        .join('');
+      const practice = day.x.map(x => chip(x.u, x[state.lang])).join('');
+      const links = `
+        ${videos ? `<div class="plan-links"><span class="plan-label">${t('planWatch')}</span>${videos}</div>` : ''}
+        ${practice ? `<div class="plan-links"><span class="plan-label">${t(day.sim ? 'planSim' : 'planDo')}</span>${practice}</div>` : ''}`;
+      const dots = items.map(lesson => `<i class="${state.done.has(lesson.id) ? 'on' : ''}"></i>`).join('');
+      const ratio = items.length ? `${items.filter(lesson => state.done.has(lesson.id)).length}/${items.length}` : '';
+      return `
+        <section class="topic rise${isOpen ? ' open' : ''}" style="--delay:${d * 40 + 80}ms">
+          <button class="topic-head" type="button" data-act="toggle" aria-expanded="${isOpen}">
+            <span class="name">${esc(t('planDay', { n: d + 1 }))}${day.sim ? ` · ${esc(t('planSim'))}` : ''}</span>
+            <span class="dots">${dots}</span>
+            <span class="ratio">${ratio}</span>
+            <span class="chev">${icons.chevron}</span>
+          </button>
+          <div class="topic-body"><div>${rows}${links}</div></div>
+        </section>`;
+    });
+
+    app.innerHTML = `
+      ${topBar(backButton())}
+      <main class="topics">
+        <div class="topics-head"><h2 data-words>${esc(t('planPage'))}</h2></div>
+        <div class="topic-grid">${sections.join('')}</div>
+      </main>`;
+    animateWords(app);
+    ($('.topic.open .lstart', app) ?? $('.topic-head', app))?.focus({ preventScroll: true });
   }
 
   // Notes page ---------------------------------------------------------------
@@ -1575,6 +1637,9 @@ ${result.output}`.trim(), 'error');
       case 'topics':
         nav('#/topics');
         break;
+      case 'plan':
+        nav('#/plan');
+        break;
       case 'review':
         nav('#/review');
         break;
@@ -1944,6 +2009,7 @@ ${result.output}`.trim(), 'error');
     if (name === 'review') renderPlayer({ mode: 'review', steps: reviewSteps(), index: 0 });
     else if (name === 'mix') renderPlayer({ mode: 'mix', steps: mixSteps(), index: 0 });
     else if (name === 'topics') renderTopics();
+    else if (name === 'plan') renderPlan();
     else if (name === 'notes') renderNotesPage();
     else renderHome();
   }

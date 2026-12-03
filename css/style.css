@@ -3021,3 +3021,36 @@ body.with-drawer .dock {
     display: none;
   }
 }
+
+/* Plan: videos and practice links inside a day */
+.plan-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 10px;
+}
+.plan-label {
+  min-width: 74px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.plan-chip b {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+}
+@media (max-width: 560px) {
+  .plan-label { min-width: 100%; }
+}
