@@ -4,6 +4,8 @@ JM.plan = [
    "fundamentals",
    "first-program",
    "programming-languages",
+   "think-read",
+   "think-words",
    "variables-constants",
    "data-types",
    "arithmetic-operators",
@@ -177,6 +179,9 @@ JM.plan = [
  },
  {
   "l": [
+   "think-trace",
+   "think-translate",
+   "think-stuck",
    "money-percentages",
    "problem-statistics",
    "problem-menu",

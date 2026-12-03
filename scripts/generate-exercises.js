@@ -8,7 +8,7 @@ const dataDir = path.join(root, 'data');
 
 // Load every lesson file into one sandbox, in the same order as index.html.
 const sandbox = { JM: { content: {} } };
-for (const file of ['en.js', 'es.js', 'exams.js']) {
+for (const file of ['en.js', 'es.js', 'exams.js', 'thinking.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(dataDir, file), 'utf8'), sandbox);
 }
 

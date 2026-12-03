@@ -25,11 +25,12 @@ Learn Java in small steps. Each lesson shows one idea at a time, gives you a vis
 - **Notes:** a drawer peeks from the bottom of every lesson for writing down doubts; after each lesson a prompt asks if anything is unclear. All notes live in the Notes page, searchable, with a Google search button for each one.
 - **Sync:** connect a GitHub token with only the `gist` scope and your progress, notes and settings are kept in a private gist, merged across devices. You can also export and import a file.
 - **Plan:** `#/plan` lists a day-by-day route over the lessons (data in `data/plan.js`). A day is done when all its lessons are done. Each day also links to short videos in Spanish and English and to practice exercises.
+- **Think like a programmer:** five short lessons (`data/thinking.js`) that teach how to read a long statement, map its words to Java, test by hand with a trace table, build in layers and recover when stuck.
 - **Real exams:** six exam problems (`data/exams.js`, section "Real exams") with plan, hints and a tested solution you can run in the browser runner.
 - **Keyboard first:** Enter and arrows move through lessons, Esc leaves the editor or closes things, N notes, K templates, T topics, R review, M mixed practice, H home, `,` settings, `?` lists every shortcut.
 - **Appearance:** light, dark or automatic theme; six accent colours; English and Spanish.
 
-33 lessons: fundamentals, pseudocode, data and input, decisions, loops, strings, methods, recursion, practice problems and arrays.
+44 lessons: fundamentals, thinking method, pseudocode, data and input, decisions, loops, strings, methods, recursion, practice problems and arrays.
 
 ## Running the project
 
@@ -76,7 +77,7 @@ GitHub Pages only serves static files, so there is no server to complete a "Sign
 
 ## Curriculum coverage
 
-The 33 lessons are available in English and Spanish. The supplied course materials are covered as follows:
+The 44 lessons are available in English and Spanish. The supplied course materials are covered as follows:
 
 | Course material | Lessons |
 | --- | --- |
