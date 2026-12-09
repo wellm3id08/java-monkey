@@ -135,6 +135,27 @@ ${cursor}</template>
 public String toString() {
 	return "${Clase} [${atributo}=" + ${atributo} + "]";
 }${cursor}</template>
+<template autoinsert="true" context="java-members" deleted="false" description="SETTERVALIDA: setter que comprueba el valor" enabled="true" name="settervalida">public void set${Nombre}(${int} ${nombre}) {
+	if (${nombre} &gt;= 0) {
+		this.${nombre} = ${nombre};
+	} else {
+		System.out.println("Error: ${nombre} no válido");
+	}
+}${cursor}</template>
+<template autoinsert="true" context="java-members" deleted="false" description="LISTAOBJETOS: array de objetos con contador y agregar" enabled="true" name="listaobjetos">private ${Tipo}[] ${lista} = new ${Tipo}[${10}];
+private int total = 0;
+
+public void agregar(${Tipo} ${nuevo}) {
+	if (total &lt; ${lista}.length) {
+		${lista}[total] = ${nuevo};
+		total++;
+	} else {
+		System.out.println("No caben más");
+	}
+}${cursor}</template>
+<template autoinsert="true" context="java" deleted="false" description="RECORREROBJETOS: for sobre los objetos guardados" enabled="true" name="recorrerobjetos">for (int i = 0; i &lt; total; i++) {
+	${lista}[i].${mostrar}();
+}${cursor}</template>
 <template autoinsert="true" context="java" deleted="false" description="HELP: ayuda resumida de Java (tipos, operadores, if, bucles...)" enabled="true" name="help">/*-
 =================== AYUDA JAVA (borra este bloque cuando quieras) ===================
 
@@ -259,7 +280,8 @@ ARRAYS    : array arrayvalores recorrerarray matriz
             recorrermatriz lista
 OTROS     : aleatorio constante
 ESTRUCTURA: principal metodo funcion clase constructor
-            getter setter tostring
+            getter setter settervalida tostring
+OBJETOS   : listaobjetos recorrerobjetos
 AYUDA     : help plantillas
 */</template>
 </templates>

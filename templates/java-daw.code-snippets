@@ -1,0 +1,584 @@
+{
+  "imprimir": {
+    "scope": "java",
+    "prefix": "imprimir",
+    "description": "IMPRIMIR: System.out.println",
+    "body": [
+      "System.out.println($0);"
+    ]
+  },
+  "imprimirsin": {
+    "scope": "java",
+    "prefix": "imprimirsin",
+    "description": "IMPRIMIRSIN: System.out.print (sin salto)",
+    "body": [
+      "System.out.print($0);"
+    ]
+  },
+  "imprimirvar": {
+    "scope": "java",
+    "prefix": "imprimirvar",
+    "description": "IMPRIMIRVAR: texto + variable",
+    "body": [
+      "System.out.println(\"${1:texto}: \" + ${2:variable});$0"
+    ]
+  },
+  "imprimirf": {
+    "scope": "java",
+    "prefix": "imprimirf",
+    "description": "IMPRIMIRF: printf con formato",
+    "body": [
+      "System.out.printf(\"$0%n\");"
+    ]
+  },
+  "import": {
+    "scope": "java",
+    "prefix": "import",
+    "description": "IMPORT: crea el Scanner teclado (con import)",
+    "body": [
+      "// Necesita: import java.util.Scanner;",
+      "Scanner teclado = new Scanner(System.in);",
+      "$0"
+    ]
+  },
+  "leer": {
+    "scope": "java",
+    "prefix": "leer",
+    "description": "LEER: lee texto",
+    "body": [
+      "String ${1:texto} = teclado.nextLine();$0"
+    ]
+  },
+  "leerint": {
+    "scope": "java",
+    "prefix": "leerint",
+    "description": "LEERINT: lee un entero",
+    "body": [
+      "int ${1:numero} = teclado.nextInt();",
+      "teclado.nextLine();",
+      "$0"
+    ]
+  },
+  "leerdouble": {
+    "scope": "java",
+    "prefix": "leerdouble",
+    "description": "LEERDOUBLE: lee un decimal",
+    "body": [
+      "double ${1:decimal} = teclado.nextDouble();",
+      "teclado.nextLine();",
+      "$0"
+    ]
+  },
+  "leerchar": {
+    "scope": "java",
+    "prefix": "leerchar",
+    "description": "LEERCHAR: lee un caracter",
+    "body": [
+      "char ${1:letra} = teclado.nextLine().charAt(0);$0"
+    ]
+  },
+  "cerrar": {
+    "scope": "java",
+    "prefix": "cerrar",
+    "description": "CERRAR: cierra el Scanner",
+    "body": [
+      "teclado.close();"
+    ]
+  },
+  "si": {
+    "scope": "java",
+    "prefix": "si",
+    "description": "SI: if",
+    "body": [
+      "if (${1:condicion}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "sino": {
+    "scope": "java",
+    "prefix": "sino",
+    "description": "SINO: if / else",
+    "body": [
+      "if (${1:condicion}) {",
+      "\t$0",
+      "} else {",
+      "\t",
+      "}"
+    ]
+  },
+  "sisino": {
+    "scope": "java",
+    "prefix": "sisino",
+    "description": "SISINO: if / else if / else",
+    "body": [
+      "if (${1:condicion1}) {",
+      "\t$0",
+      "} else if (${2:condicion2}) {",
+      "\t",
+      "} else {",
+      "\t",
+      "}"
+    ]
+  },
+  "segun": {
+    "scope": "java",
+    "prefix": "segun",
+    "description": "SEGUN: switch",
+    "body": [
+      "switch (${1:variable}) {",
+      "case ${2:valor1}:",
+      "\t$0",
+      "\tbreak;",
+      "case ${3:valor2}:",
+      "\t",
+      "\tbreak;",
+      "default:",
+      "\t",
+      "}"
+    ]
+  },
+  "igual": {
+    "scope": "java",
+    "prefix": "igual",
+    "description": "IGUAL: comparar textos con equals",
+    "body": [
+      "if (${1:texto1}.equals(${2:texto2})) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "para": {
+    "scope": "java",
+    "prefix": "para",
+    "description": "PARA: for",
+    "body": [
+      "for (int ${1:i} = 0; ${1:i} < ${2:limite}; ${1:i}++) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "paracada": {
+    "scope": "java",
+    "prefix": "paracada",
+    "description": "PARACADA: for-each",
+    "body": [
+      "for (${1:Tipo} ${2:elemento} : ${3:coleccion}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "mientras": {
+    "scope": "java",
+    "prefix": "mientras",
+    "description": "MIENTRAS: while",
+    "body": [
+      "while (${1:condicion}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "hacer": {
+    "scope": "java",
+    "prefix": "hacer",
+    "description": "HACER: do-while",
+    "body": [
+      "do {",
+      "\t$0",
+      "} while (${1:condicion});"
+    ]
+  },
+  "menu": {
+    "scope": "java",
+    "prefix": "menu",
+    "description": "MENU: menu con do-while y switch (necesita teclado)",
+    "body": [
+      "int opcion;",
+      "do {",
+      "\tSystem.out.println(\"1. ${1:opcion1}\");",
+      "\tSystem.out.println(\"2. ${2:opcion2}\");",
+      "\tSystem.out.println(\"0. Salir\");",
+      "\tSystem.out.print(\"Elige una opcion: \");",
+      "\topcion = teclado.nextInt();",
+      "\tteclado.nextLine();",
+      "\tswitch (opcion) {",
+      "\tcase 1:",
+      "\t\t$0",
+      "\t\tbreak;",
+      "\tcase 2:",
+      "\t\t",
+      "\t\tbreak;",
+      "\tcase 0:",
+      "\t\tSystem.out.println(\"Adios\");",
+      "\t\tbreak;",
+      "\tdefault:",
+      "\t\tSystem.out.println(\"Opcion no valida\");",
+      "\t}",
+      "} while (opcion != 0);"
+    ]
+  },
+  "intentar": {
+    "scope": "java",
+    "prefix": "intentar",
+    "description": "INTENTAR: try / catch",
+    "body": [
+      "try {",
+      "\t$0",
+      "} catch (${1:Exception} e) {",
+      "\tSystem.out.println(\"Error: \" + e.getMessage());",
+      "}"
+    ]
+  },
+  "array": {
+    "scope": "java",
+    "prefix": "array",
+    "description": "ARRAY: con tamano",
+    "body": [
+      "${1:int}[] ${2:nombre} = new ${1:int}[${3:tamano}];",
+      "$0"
+    ]
+  },
+  "arrayvalores": {
+    "scope": "java",
+    "prefix": "arrayvalores",
+    "description": "ARRAYVALORES: con valores",
+    "body": [
+      "${1:int}[] ${2:nombre} = {${3:valores}};",
+      "$0"
+    ]
+  },
+  "recorrerarray": {
+    "scope": "java",
+    "prefix": "recorrerarray",
+    "description": "RECORRERARRAY: for sobre un array",
+    "body": [
+      "for (int ${1:i} = 0; ${1:i} < ${2:array}.length; ${1:i}++) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "matriz": {
+    "scope": "java",
+    "prefix": "matriz",
+    "description": "MATRIZ: array 2D",
+    "body": [
+      "${1:int}[][] ${2:nombre} = new ${1:int}[${3:filas}][${4:columnas}];",
+      "$0"
+    ]
+  },
+  "recorrermatriz": {
+    "scope": "java",
+    "prefix": "recorrermatriz",
+    "description": "RECORRERMATRIZ: dos for anidados",
+    "body": [
+      "for (int ${1:i} = 0; ${1:i} < ${2:matriz}.length; ${1:i}++) {",
+      "\tfor (int ${3:j} = 0; ${3:j} < ${2:matriz}[${1:i}].length; ${3:j}++) {",
+      "\t\t$0",
+      "\t}",
+      "}"
+    ]
+  },
+  "lista": {
+    "scope": "java",
+    "prefix": "lista",
+    "description": "LISTA: ArrayList",
+    "body": [
+      "// Necesita: import java.util.ArrayList,java.util.List;",
+      "List<${1:String}> ${2:lista} = new ArrayList<>();",
+      "$0"
+    ]
+  },
+  "aleatorio": {
+    "scope": "java",
+    "prefix": "aleatorio",
+    "description": "ALEATORIO: numero entre min y max",
+    "body": [
+      "// Necesita: import java.util.Random;",
+      "Random aleatorio = new Random();",
+      "int ${1:numero} = aleatorio.nextInt(${2:max} - ${3:min} + 1) + ${3:min};",
+      "$0"
+    ]
+  },
+  "constante": {
+    "scope": "java",
+    "prefix": "constante",
+    "description": "CONSTANTE: final",
+    "body": [
+      "final ${1:int} ${2:NOMBRE} = ${3:valor};$0"
+    ]
+  },
+  "principal": {
+    "scope": "java",
+    "prefix": "principal",
+    "description": "PRINCIPAL: metodo main",
+    "body": [
+      "public static void main(String[] args) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "metodo": {
+    "scope": "java",
+    "prefix": "metodo",
+    "description": "METODO: static void",
+    "body": [
+      "public static void ${1:nombre}($2) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "funcion": {
+    "scope": "java",
+    "prefix": "funcion",
+    "description": "FUNCION: metodo con return",
+    "body": [
+      "public static ${1:int} ${2:nombre}($3) {",
+      "\t$0",
+      "\treturn ${4:resultado};",
+      "}"
+    ]
+  },
+  "clase": {
+    "scope": "java",
+    "prefix": "clase",
+    "description": "CLASE: clase con atributo y constructor",
+    "body": [
+      "public class ${1:Nombre} {",
+      "",
+      "\tprivate ${2:String} ${3:atributo};",
+      "",
+      "\tpublic ${1:Nombre}(${2:String} ${3:atributo}) {",
+      "\t\tthis.${3:atributo} = ${3:atributo};",
+      "\t}",
+      "",
+      "\t$0",
+      "}"
+    ]
+  },
+  "constructor": {
+    "scope": "java",
+    "prefix": "constructor",
+    "description": "CONSTRUCTOR",
+    "body": [
+      "public ${1:Clase}(${2:Tipo} ${3:param}) {",
+      "\tthis.${3:param} = ${3:param};",
+      "\t$0",
+      "}"
+    ]
+  },
+  "getter": {
+    "scope": "java",
+    "prefix": "getter",
+    "description": "GETTER",
+    "body": [
+      "public ${1:Tipo} get${2:Nombre}() {",
+      "\treturn ${3:nombre};",
+      "}$0"
+    ]
+  },
+  "setter": {
+    "scope": "java",
+    "prefix": "setter",
+    "description": "SETTER",
+    "body": [
+      "public void set${1:Nombre}(${2:Tipo} ${3:nombre}) {",
+      "\tthis.${3:nombre} = ${3:nombre};",
+      "}$0"
+    ]
+  },
+  "tostring": {
+    "scope": "java",
+    "prefix": "tostring",
+    "description": "TOSTRING",
+    "body": [
+      "@Override",
+      "public String toString() {",
+      "\treturn \"${1:Clase} [${2:atributo}=\" + ${2:atributo} + \"]\";",
+      "}$0"
+    ]
+  },
+  "settervalida": {
+    "scope": "java",
+    "prefix": "settervalida",
+    "description": "SETTERVALIDA: setter que comprueba el valor",
+    "body": [
+      "public void set${1:Nombre}(${2:int} ${3:nombre}) {",
+      "\tif (${3:nombre} >= 0) {",
+      "\t\tthis.${3:nombre} = ${3:nombre};",
+      "\t} else {",
+      "\t\tSystem.out.println(\"Error: ${3:nombre} no válido\");",
+      "\t}",
+      "}$0"
+    ]
+  },
+  "listaobjetos": {
+    "scope": "java",
+    "prefix": "listaobjetos",
+    "description": "LISTAOBJETOS: array de objetos con contador y agregar",
+    "body": [
+      "private ${1:Tipo}[] ${2:lista} = new ${1:Tipo}[${3:10}];",
+      "private int total = 0;",
+      "",
+      "public void agregar(${1:Tipo} ${4:nuevo}) {",
+      "\tif (total < ${2:lista}.length) {",
+      "\t\t${2:lista}[total] = ${4:nuevo};",
+      "\t\ttotal++;",
+      "\t} else {",
+      "\t\tSystem.out.println(\"No caben más\");",
+      "\t}",
+      "}$0"
+    ]
+  },
+  "recorrerobjetos": {
+    "scope": "java",
+    "prefix": "recorrerobjetos",
+    "description": "RECORREROBJETOS: for sobre los objetos guardados",
+    "body": [
+      "for (int i = 0; i < total; i++) {",
+      "\t${1:lista}[i].${2:mostrar}();",
+      "}$0"
+    ]
+  },
+  "help": {
+    "scope": "java",
+    "prefix": "help",
+    "description": "HELP: ayuda resumida de Java (tipos, operadores, if, bucles...)",
+    "body": [
+      "/*-",
+      "=================== AYUDA JAVA (borra este bloque cuando quieras) ===================",
+      "",
+      "------------------------ 1. TIPOS DE VARIABLES ------------------------",
+      "int      numeros enteros          int edad = 18;",
+      "double   numeros con decimales    double precio = 9.99;",
+      "boolean  verdadero o falso        boolean mayor = true;",
+      "char     UNA letra (comilla ')    char letra = 'a';",
+      "String   texto (comillas \")       String nombre = \"Ana\";",
+      "final    constante (no cambia)    final int MAX = 10;",
+      "",
+      "------------------------ 2. OPERADORES ARITMETICOS ------------------------",
+      "+   sumar                 5 + 2   ->  7",
+      "-   restar                5 - 2   ->  3",
+      "*   multiplicar           5 * 2   ->  10",
+      "/   dividir               5 / 2   ->  2     (entre enteros no hay decimales)",
+      "                          5.0 / 2 ->  2.5   (con un decimal si hay)",
+      "%   resto de dividir      5 % 2   ->  1     (n % 2 == 0 -> n es par)",
+      "++  suma 1                i++     (igual que i = i + 1)",
+      "--  resta 1               i--",
+      "+=  suma y guarda         x += 5  (igual que x = x + 5)",
+      "",
+      "------------------------ 3. OPERADORES RELACIONALES ------------------------",
+      "Comparan dos valores y dan true o false",
+      "==  igual                 5 == 5  -> true",
+      "!=  distinto              5 != 3  -> true",
+      ">   mayor                 5 > 3   -> true",
+      "<   menor                 5 < 3   -> false",
+      ">=  mayor o igual         5 >= 5  -> true",
+      "<=  menor o igual         5 <= 3  -> false",
+      "Textos: a.equals(b)   (NUNCA a == b)",
+      "",
+      "------------------------ 4. OPERADORES LOGICOS ------------------------",
+      "&&  Y   las dos ciertas   edad > 17 && edad < 65",
+      "||  O   basta una         dia == 6 || dia == 7",
+      "!   NO  invierte          !(edad > 17)",
+      "",
+      "------------------------ 5. IF / ELSE IF / ELSE ------------------------",
+      "if (nota >= 9) {",
+      "\tSystem.out.println(\"Sobresaliente\");",
+      "} else if (nota >= 5) {      // si no, prueba esta",
+      "\tSystem.out.println(\"Aprobado\");",
+      "} else {                     // si no se cumple ninguna",
+      "\tSystem.out.println(\"Suspenso\");",
+      "}",
+      "Se prueban en orden y entra solo en la primera cierta.",
+      "",
+      "------------------------ 6. SWITCH ------------------------",
+      "Elige segun el VALOR de una variable (en vez de muchos if)",
+      "switch (opcion) {",
+      "case 1:",
+      "\tSystem.out.println(\"Uno\");",
+      "\tbreak;                   // break = salir del switch",
+      "default:                     // si no coincide ningun case",
+      "\tSystem.out.println(\"Otro\");",
+      "}",
+      "Sin break sigue ejecutando el siguiente case.",
+      "",
+      "------------------------ 7. WHILE ------------------------",
+      "Repite MIENTRAS la condicion sea cierta (puede no entrar nunca)",
+      "int i = 1;",
+      "while (i <= 3) {",
+      "\tSystem.out.println(i);   // 1 2 3",
+      "\ti++;                     // sin esto: bucle infinito",
+      "}",
+      "",
+      "------------------------ 8. DO WHILE ------------------------",
+      "Igual, pero entra SIEMPRE una vez (comprueba al final)",
+      "do {",
+      "\tSystem.out.println(\"Hola\");",
+      "} while (condicion);         // lleva ; al final",
+      "",
+      "------------------------ 9. FOR ------------------------",
+      "Repite un numero conocido de veces",
+      "for (int i = 0; i < 3; i++) {    // inicio; condicion; paso",
+      "\tSystem.out.println(i);       // 0 1 2",
+      "}",
+      "for-each (cada elemento):  for (String n : nombres) { ... }",
+      "",
+      "------------------------ 10. BREAK Y CONTINUE ------------------------",
+      "break      sale del bucle (o switch) ya",
+      "continue   salta a la siguiente vuelta",
+      "for (int i = 1; i <= 5; i++) {",
+      "\tif (i == 2) continue;    // se salta el 2",
+      "\tif (i == 4) break;       // sale al llegar a 4",
+      "\tSystem.out.println(i);   // 1 3",
+      "}",
+      "",
+      "------------------------ 11. ARRAYS ------------------------",
+      "Varios valores del MISMO tipo. Tamano fijo. Empieza en 0",
+      "int[] notas = new int[3];        // 3 huecos: 0, 1, 2",
+      "int[] notas = {5, 7, 9};         // con valores",
+      "notas[0] = 8;                    // guarda en la posicion 0",
+      "notas.length                     // tamano (3)",
+      "",
+      "------------------------ 12. MATRICES ------------------------",
+      "Tabla de filas y columnas: matriz[fila][columna]",
+      "int[][] m = new int[2][3];       // 2 filas, 3 columnas",
+      "m[1][2] = 5;                     // fila 1, columna 2",
+      "m.length = filas      m[0].length = columnas",
+      "Se recorre con un for dentro de otro for",
+      "",
+      "------------------------ 13. TEXTO (String) ------------------------",
+      "t.length()  t.charAt(0)  t.toUpperCase()  t.toLowerCase()",
+      "t.substring(0, 3)  t.contains(\"a\")  t.replace(\"a\", \"b\")  t.trim()",
+      "",
+      "------------------------ 14. METODOS ------------------------",
+      "static int sumar(int a, int b) {   // devuelve un int",
+      "\treturn a + b;",
+      "}",
+      "int r = sumar(2, 3);               // r vale 5",
+      "void = no devuelve nada",
+      "*/"
+    ]
+  },
+  "plantillas": {
+    "scope": "java",
+    "prefix": "plantillas",
+    "description": "PLANTILLAS: lista de todos los comandos",
+    "body": [
+      "/*-",
+      "=========== PLANTILLAS (nombre + Ctrl+Espacio) ===========",
+      "PANTALLA  : imprimir imprimirsin imprimirvar imprimirf",
+      "TECLADO   : import leer leerint leerdouble leerchar cerrar",
+      "CONDICION : si sino sisino segun igual",
+      "BUCLES    : para paracada mientras hacer menu",
+      "ERRORES   : intentar",
+      "ARRAYS    : array arrayvalores recorrerarray matriz",
+      "            recorrermatriz lista",
+      "OTROS     : aleatorio constante",
+      "ESTRUCTURA: principal metodo funcion clase constructor",
+      "            getter setter settervalida tostring",
+      "OBJETOS   : listaobjetos recorrerobjetos",
+      "AYUDA     : help plantillas",
+      "*/"
+    ]
+  }
+}
