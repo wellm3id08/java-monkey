@@ -24,13 +24,16 @@ Learn Java in small steps. Each lesson shows one idea at a time, gives you a vis
 - **Templates:** Eclipse-style templates (`imprimir`, `leerint`, `para`, `menu`…). Type a name and press Tab, or Ctrl+Space for the list. Linked placeholders change together, Tab jumps between them, and imports such as `java.util.Scanner` are added for you. Turn packs or single templates on and off at any time, import your own Eclipse `.xml`, and open the cheat sheet with K.
 - **Notes:** a drawer peeks from the bottom of every lesson for writing down doubts; after each lesson a prompt asks if anything is unclear. All notes live in the Notes page, searchable, with a Google search button for each one.
 - **Sync:** connect a GitHub token with only the `gist` scope and your progress, notes and settings are kept in a private gist, merged across devices. You can also export and import a file.
-- **Plan:** `#/plan` lists a day-by-day route over the lessons (data in `data/plan.js`). A day is done when all its lessons are done. Each day also links to short videos in Spanish and English and to practice exercises.
+- **Plan:** `#/plan` is a dated day-by-day route (data in `data/plan.js`): basics needed for OOP first, then Unit 3 (OOP) before the exam after Christmas, then a June block for the unit 1 and 2 retake. Each day has short videos, the teacher's statements and solutions, and one exercise to do without help; a day is done when its lessons are done and that exercise is ticked.
+- **Predict the output:** most lessons include short programs whose output you write before running anything (`predict` in `data/course.js`), with a line-by-line trace as the answer. This trains reading code, which is where logic starts.
+- **Code in my IDE:** a setting (and a link in every exercise) that replaces the web editor with copy and download buttons, so the site sits next to VS Code as a tutor. `templates/java-daw.code-snippets` has the same templates as VS Code snippets (`node scripts/build-vscode-snippets.js` rebuilds it).
+- **Objects (Unit 3):** nine lessons in `data/oop.js` based on the course's OOP unit: classes, constructor and `this`, encapsulation, methods that change state, arrays of objects, `static`, packages and visibility, and two exam-style problems.
 - **Think like a programmer:** five short lessons (`data/thinking.js`) that teach how to read a long statement, map its words to Java, test by hand with a trace table, build in layers and recover when stuck.
 - **Real exams:** six exam problems (`data/exams.js`, section "Real exams") with plan, hints and a tested solution you can run in the browser runner.
 - **Keyboard first:** Enter and arrows move through lessons, Esc leaves the editor or closes things, N notes, K templates, T topics, R review, M mixed practice, H home, `,` settings, `?` lists every shortcut.
 - **Appearance:** light, dark or automatic theme; six accent colours; English and Spanish.
 
-44 lessons: fundamentals, thinking method, pseudocode, data and input, decisions, loops, strings, methods, recursion, practice problems and arrays.
+53 lessons, ordered for the course: data and input, decisions, reading statements, loops, menus, methods, arrays and text, objects, and a June block (more loops and text, recursion, 2D arrays, problems, real exams).
 
 ## Running the project
 
