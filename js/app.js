@@ -26,6 +26,7 @@
     theme: store.get('jm.theme') || 'system',
     accent: ACCENTS[store.get('jm.accent')] !== undefined ? store.get('jm.accent') : 'blue',
     done: new Set(store.getJSON('jm.done', [])),
+    ide: store.get('jm.ide') === 'on',
   };
   let player = null;
   let sideOpen = false;
@@ -365,7 +366,7 @@
           ${due ? `<button class="btn ghost" type="button" data-act="review">${t('reviewCount', { n: Math.min(due, REVIEW_SIZE) })}</button>` : ''}
           ${done ? `<button class="btn ghost" type="button" data-act="mix">${t('mix')}</button>` : ''}
           ${next ? `<button class="btn ghost" type="button" data-act="topics">${t('chooseTopic')}</button>` : ''}
-          <button class="btn ghost" type="button" data-act="plan">${t('planPage')}</button>
+          <button class="btn ghost" type="button" data-act="plan">${t('planPage')}${currentDay() ? ` · ${esc(currentDay().title[state.lang])}` : ''}</button>
         </div>
         ${
           started
@@ -439,63 +440,133 @@
 
   // Plan ---------------------------------------------------------------------
 
-  function renderPlan() {
-    const days = JM.plan;
+  const today = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  };
+  const dayLessons = day => (day.l ?? []).map(findLesson).filter(Boolean);
+  const dayChecked = day => new Set(store.getJSON('jm.planDone', [])).has(day.id);
+  const dayFinished = day => {
+    if (day.kind === 'rest') return true;
+    const items = dayLessons(day);
+    const lessonsDone = items.every(lesson => state.done.has(lesson.id));
+    const needsTick = day.check || day.setup || !items.length;
+    return lessonsDone && (!needsTick || dayChecked(day));
+  };
+  const currentDay = () => JM.plan.find(day => day.kind !== 'rest' && !dayFinished(day));
+
+  function setupHtml() {
+    const es = state.lang === 'es';
+    const link = (url, label) => `<a class="chip plan-chip" href="${url}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+    const steps = es
+      ? [
+          `Instala en VS Code la extensión <b>Extension Pack for Java</b>. ${link('https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack', 'Abrir extensión')}`,
+          `Plantillas: en VS Code pulsa <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, escribe <b>Configure Snippets</b>, elige <b>New Global Snippets file</b>, llámalo <b>java-daw</b> y pega esto encima de todo: <button class="link" type="button" data-act="copySnippets">Copiar plantillas</button> ${link('templates/java-daw.code-snippets', 'Descargar')}`,
+          'Para usarlas escribe el nombre (<code>leerint</code>, <code>para</code>, <code>clase</code>, <code>getter</code>...) y pulsa <kbd>Tab</kbd>. La lista completa: escribe <code>plantillas</code>.',
+          `Pon la web y VS Code uno al lado del otro con <kbd>Win</kbd>+<kbd>←</kbd> y <kbd>Win</kbd>+<kbd>→</kbd>, y activa: ${switchHtml('ideMode', state.ide, t('ideMode'))} <b>${t('ideMode')}</b>`,
+          `En el ordenador de clase (Eclipse): ${link('templates/plantillas_java_daw.xml', 'plantillas para Eclipse')} en Preferences, Java, Editor, Templates, Import.`,
+        ]
+      : [
+          `Install the <b>Extension Pack for Java</b> in VS Code. ${link('https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack', 'Open extension')}`,
+          `Snippets: press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, type <b>Configure Snippets</b>, choose <b>New Global Snippets file</b>, name it <b>java-daw</b> and paste this over everything: <button class="link" type="button" data-act="copySnippets">Copy snippets</button> ${link('templates/java-daw.code-snippets', 'Download')}`,
+          'Type a name (<code>leerint</code>, <code>para</code>, <code>clase</code>...) and press <kbd>Tab</kbd>.',
+          `Put the site and VS Code side by side (<kbd>Win</kbd>+<kbd>←</kbd> / <kbd>Win</kbd>+<kbd>→</kbd>) and turn on: ${switchHtml('ideMode', state.ide, t('ideMode'))} <b>${t('ideMode')}</b>`,
+          `On the school computer (Eclipse): ${link('templates/plantillas_java_daw.xml', 'Eclipse templates')} in Preferences, Java, Editor, Templates, Import.`,
+        ];
+    return `<ol class="plan-setup">${steps.map(step => `<li>${step}</li>`).join('')}</ol>`;
+  }
+
+  function renderPlan(keepOpen) {
     const other = state.lang === 'es' ? 'en' : 'es';
-    const progress = day => day.l.map(id => state.done.has(id));
-    const finished = day => day.l.length > 0 && progress(day).every(Boolean);
-    const current = days.findIndex(day => day.l.length && !finished(day));
-    const doneDays = days.filter(finished).length;
-    setBar(doneDays / days.filter(day => day.l.length).length);
+    const now = today();
+    const current = currentDay();
+    const open = keepOpen ?? current?.id;
+    const counted = JM.plan.filter(day => day.kind !== 'rest' && day.phase !== 'C');
+    setBar(counted.filter(dayFinished).length / counted.length);
+    const daysLeft = Math.max(0, Math.round((new Date(JM.examDate) - new Date(now)) / DAY));
 
     const chip = (url, label, tag) =>
       `<a class="chip plan-chip" href="${url}" target="_blank" rel="noopener noreferrer">${tag ? `<b>${tag}</b>` : ''}${esc(label)}</a>`;
+    const dateLabel = date =>
+      new Date(`${date}T12:00:00`).toLocaleDateString(state.lang, { weekday: 'short', day: 'numeric', month: 'short' });
 
-    const sections = days.map((day, d) => {
-      const items = day.l.map(findLesson).filter(Boolean);
-      const isOpen = d === (current < 0 ? days.length - 1 : current);
+    const daySection = (day, d) => {
+      const items = dayLessons(day);
+      const finished = dayFinished(day);
+      const isToday = day.date === now;
+      const late = day.date && day.date < now && !finished && day.kind !== 'rest';
       const rows = items
-        .map((lesson, i) => {
-          const cls = state.done.has(lesson.id) ? 'done' : '';
-          return `
-            <div class="lrow ${cls}" style="--i:${i}">
-              <button class="lstart" type="button" data-act="open" data-id="${lesson.id}">
-                <span class="n">${pad(lessonNumber(lesson))}</span>
-                <span class="lt">${esc(lesson.title)}</span>
-                <span class="state">${icons.check(12)}</span>
-              </button>
-            </div>`;
-        })
+        .map((lesson, i) => `
+          <div class="lrow ${state.done.has(lesson.id) ? 'done' : ''}" style="--i:${i}">
+            <button class="lstart" type="button" data-act="open" data-id="${lesson.id}">
+              <span class="n">${pad(lessonNumber(lesson))}</span>
+              <span class="lt">${esc(lesson.title)}</span>
+              <span class="state">${icons.check(12)}</span>
+            </button>
+          </div>`)
         .join('');
-      const videos = [...day[state.lang].map(v => [v, state.lang]), ...day[other].map(v => [v, other])]
-        .map(([v, lang]) => chip(v.u, `${v.n} · ${v.m}`, lang.toUpperCase()))
+      const videos = (day.v ?? [])
+        .filter(([, , , lang]) => lang === state.lang || !(day.v ?? []).some(v => v[3] === state.lang))
+        .concat((day.v ?? []).filter(([, , , lang]) => lang === other && (day.v ?? []).some(v => v[3] === state.lang)))
+        .map(([name, time, id, lang]) => chip(`https://www.youtube.com/watch?v=${id}`, `${name} · ${time}`, lang.toUpperCase()))
         .join('');
-      const practice = day.x.map(x => chip(x.u, x[state.lang])).join('');
-      const links = `
-        ${videos ? `<div class="plan-links"><span class="plan-label">${t('planWatch')}</span>${videos}</div>` : ''}
-        ${practice ? `<div class="plan-links"><span class="plan-label">${t(day.sim ? 'planSim' : 'planDo')}</span>${practice}</div>` : ''}`;
+      const practice = (day.x ?? [])
+        .map(x => chip(x.u, x[state.lang]) + (x.sol ? chip(x.sol, t('planSolutions')) : ''))
+        .join('');
+      const review = day.kind === 'review'
+        ? `<div class="row plan-actions">
+            <button class="btn ghost" type="button" data-act="review">${t('reviewCount', { n: Math.min(dueCards().length, REVIEW_SIZE) })}</button>
+            ${state.done.size ? `<button class="btn ghost" type="button" data-act="mix">${t('mix')}</button>` : ''}
+          </div>`
+        : '';
+      const check = day.check || day.setup || (!items.length && day.kind !== 'rest')
+        ? `<label class="plan-check${dayChecked(day) ? ' on' : ''}">
+            <input type="checkbox" data-act="planCheck" data-day="${day.id}"${dayChecked(day) ? ' checked' : ''}>
+            <span>${day.check ? `<b>${t('planCheck')}:</b> ${esc(day.check[state.lang])}` : `<b>${t('planCheckDone')}</b>`}</span>
+          </label>`
+        : '';
+      const body = day.kind === 'rest'
+        ? `<p class="muted plan-note">${t('planRest')}</p>`
+        : `${day.setup ? setupHtml() : ''}${rows}
+          ${videos ? `<div class="plan-links"><span class="plan-label">${t('planWatch')}</span>${videos}</div>` : ''}
+          ${practice ? `<div class="plan-links"><span class="plan-label">${t(day.kind === 'sim' ? 'planSim' : 'planDo')}</span>${practice}</div>` : ''}
+          ${review}${check}`;
       const dots = items.map(lesson => `<i class="${state.done.has(lesson.id) ? 'on' : ''}"></i>`).join('');
-      const ratio = items.length ? `${items.filter(lesson => state.done.has(lesson.id)).length}/${items.length}` : '';
+      const badge = isToday ? `<span class="plan-badge">${t('planToday')}</span>` : late ? `<span class="plan-badge late">${t('planLate')}</span>` : '';
+      const isOpen = day.id === open;
       return `
-        <section class="topic rise${isOpen ? ' open' : ''}" style="--delay:${d * 40 + 80}ms">
+        <section class="topic rise${isOpen ? ' open' : ''}${finished ? ' finished' : ''}${day.kind === 'rest' ? ' rest' : ''}" style="--delay:${Math.min(d, 12) * 30 + 60}ms" data-day="${day.id}">
           <button class="topic-head" type="button" data-act="toggle" aria-expanded="${isOpen}">
-            <span class="name">${esc(t('planDay', { n: d + 1 }))}${day.sim ? ` · ${esc(t('planSim'))}` : ''}</span>
+            <span class="name">${day.date ? `<span class="plan-date">${esc(dateLabel(day.date))}</span>` : ''}${esc(day.title[state.lang])}${badge}</span>
             <span class="dots">${dots}</span>
-            <span class="ratio">${ratio}</span>
+            <span class="ratio">${finished ? icons.check(14) : items.length ? `${items.filter(lesson => state.done.has(lesson.id)).length}/${items.length}` : ''}</span>
             <span class="chev">${icons.chevron}</span>
           </button>
-          <div class="topic-body"><div>${rows}${links}</div></div>
+          <div class="topic-body"><div>${body}</div></div>
         </section>`;
+    };
+
+    const phases = Object.entries(JM.phases).map(([key, phase]) => {
+      const days = JM.plan.filter(day => day.phase === key);
+      return `
+        <h3 class="plan-phase rise">${esc(phase[state.lang])}</h3>
+        <div class="topic-grid">${days.map((day, d) => daySection(day, d)).join('')}</div>`;
     });
 
     app.innerHTML = `
       ${topBar(backButton())}
-      <main class="topics">
-        <div class="topics-head"><h2 data-words>${esc(t('planPage'))}</h2></div>
-        <div class="topic-grid">${sections.join('')}</div>
+      <main class="topics plan-page">
+        <div class="topics-head">
+          <h2 data-words>${esc(t('planPage'))}</h2>
+          <span class="head-actions"><span class="badge rise"><i></i>${esc(t('planExamIn'))} · ${esc(t('planDaysLeft', { n: daysLeft }))}</span></span>
+        </div>
+        <p class="muted plan-intro rise">${t('planIntro')}</p>
+        ${phases.join('')}
       </main>`;
     animateWords(app);
-    ($('.topic.open .lstart', app) ?? $('.topic-head', app))?.focus({ preventScroll: true });
+    const target = $(`.topic[data-day="${open}"]`, app);
+    if (target && !keepOpen) setTimeout(() => target.scrollIntoView({ block: 'center', behavior: motion ? 'smooth' : 'auto' }), 300);
+    ($('.topic.open .lstart', target ?? app) ?? $('.topic-head', target ?? app))?.focus({ preventScroll: true });
   }
 
   // Notes page ---------------------------------------------------------------
@@ -760,6 +831,7 @@
     lesson.theory.forEach(item => steps.push({ kind: 'read', lesson, item }));
     if (lesson.theoryTable) steps.push({ kind: 'table', lesson });
     steps.push({ kind: 'example', lesson }, { kind: 'explain', lesson });
+    (lesson.predict ?? []).forEach((item, index) => steps.push({ kind: 'predict', lesson, item, index }));
     lesson.recall.forEach((item, index) => {
       steps.push({ kind: 'study', lesson, item });
       if (typeable(item)) steps.push({ kind: 'type', lesson, item, key: `${lesson.id}#${index}` });
@@ -997,6 +1069,19 @@
         <ul class="lines">${lesson.explain.map((line, i) => `<li style="--i:${i}">${inline(line)}</li>`).join('')}</ul>`,
     }),
 
+    predict: ({ item, lesson, index }) => ({
+      cls: 'wide',
+      html: `
+        <p class="eyebrow rise">${t('predictLabel')}${lesson.predict.length > 1 ? ` ${index + 1}/${lesson.predict.length}` : ''}</p>
+        <h2 class="big sm" data-words>${t('predictTitle')}</h2>
+        ${codeView(item.code, 'static')}
+        <textarea class="runner-input predict-input rise" data-role="predict" rows="${Math.min(6, item.out.split('\n').length + 1)}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="${esc(t('predictPlaceholder'))}" aria-label="${esc(t('predictTitle'))}"></textarea>
+        <div class="msg" id="msg" aria-live="polite"></div>
+        <div id="answer"></div>`,
+      dock: { primary: { act: 'predictCheck', label: t('check') }, extra: { act: 'predictReveal', label: t('showAnswer') } },
+      setup: stage => $('[data-role="predict"]', stage).focus({ preventScroll: true }),
+    }),
+
     study: ({ item }) => ({
       cls: 'wide',
       html: `
@@ -1053,8 +1138,8 @@
       };
     },
 
-    practice: ({ lesson, mix }) => ({
-      cls: 'wide practice',
+    practice: ({ lesson, mix, ide = state.ide && !mix }) => ({
+      cls: `wide practice${ide ? ' ide' : ''}`,
       html: `
         <div class="practice-task">
           <div class="practice-copy">
@@ -1062,17 +1147,32 @@
             <h2 class="big sm" data-words>${inline(lesson.task)}</h2>
             <p class="muted rise" style="--delay:300ms">${inline(lesson.think)}</p>
           </div>
-          ${javaRunnerHtml()}
+          ${ide ? '' : javaRunnerHtml()}
         </div>
         <div class="practice-work">
-          <div class="file rise" style="--delay:450ms">
+          ${ide
+            ? `<div class="ide-box rise" style="--delay:450ms">
+                <ol class="ide-steps">
+                  <li>${t('ideStep1', { file: esc(lesson.filename) })}</li>
+                  <li>${t('ideStep2')}</li>
+                  <li>${t('ideStep3')}</li>
+                </ol>
+                <div class="row">
+                  <button class="btn" type="button" data-act="copyCode" data-copy="starter">${t('copyStarter')}</button>
+                  <button class="btn ghost" type="button" data-act="download">${t('download')}</button>
+                  <button class="link" type="button" data-act="ideMode">${t('useWeb')}</button>
+                </div>
+              </div>`
+            : `<div class="file rise" style="--delay:450ms">
             <span>${esc(lesson.filename)}</span>
             <span class="tools">
+              <button class="link" type="button" data-act="ideMode">${t('useIde')}</button>
+              <button class="link" type="button" data-act="copyEditor">${t('copy')}</button>
               <button class="link" type="button" data-act="reset">${t('reset')}</button>
               <button class="link" type="button" data-act="download">${t('download')}</button>
             </span>
           </div>
-          <div class="ed-box rise" style="--delay:550ms">${editorHtml({ label: lesson.filename })}</div>
+          <div class="ed-box rise" style="--delay:550ms">${editorHtml({ label: lesson.filename })}</div>`}
           <div class="aids rise" style="--delay:650ms">
             ${['plan', 'hint', 'output', 'solution']
               .map((name, i) => `<button class="chip" type="button" data-act="aid" data-aid="${name}">${t(name)}${kbd(i + 1)}</button>`)
@@ -1082,6 +1182,7 @@
         </div>`,
       dock: { primary: { act: 'next', label: t(mix ? 'next' : 'markDone') }, flow: true },
       setup(stage) {
+        if (ide) return;
         bindEditor(
           JM.editor($('.ed', stage), {
             value: mix ? lesson.starter : store.get(draftKey(lesson)) ?? lesson.starter,
@@ -1213,6 +1314,59 @@
     fitStep();
   }
 
+  // Compares line by line, ignoring spaces at the ends, empty lines and decimal comma vs dot.
+  const sameOutput = (given, expected) => {
+    const clean = text => text.replace(/\r/g, '').split('\n').map(line => line.trim().replace(/\s+/g, ' ')).filter(Boolean).join('\n');
+    return clean(given) === clean(expected) || clean(given.replace(/(\d),(\d)/g, '$1.$2')) === clean(expected);
+  };
+
+  function predictCheck() {
+    if (player.solved) return advance(1);
+    const step = player.steps[player.index];
+    const field = $('[data-role="predict"]', $('#stage'));
+    if (!field.value.trim()) return field.focus();
+    if (sameOutput(field.value, step.item.out)) {
+      player.solved = true;
+      field.classList.remove('shake');
+      $('#msg').innerHTML = `<p class="ok">${t('predictRight')}</p>`;
+      predictReveal(true);
+      return;
+    }
+    player.attempts++;
+    $('#msg').innerHTML = `<p class="err">${t(player.attempts > 1 ? 'predictWrongAgain' : 'predictWrong')}</p>`;
+    field.classList.remove('shake');
+    void field.offsetWidth;
+    field.classList.add('shake');
+    field.focus();
+    fitStep();
+  }
+
+  function predictReveal(solved = false) {
+    const step = player.steps[player.index];
+    player.revealed = true;
+    $('#answer').innerHTML = `
+      ${solved ? '' : `<p class="eyebrow">${t('predictAnswer')}</p><pre class="code static">${esc(step.item.out)}</pre>`}
+      <ul class="lines">${step.item.why.map((line, i) => `<li style="--i:${i}">${inline(line)}</li>`).join('')}</ul>`;
+    $('#extra')?.remove();
+    setPrimary('next', t('next'));
+    fitStep();
+  }
+
+  async function copyText(text, button) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      document.body.append(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    toast(t('copied'));
+    button?.blur();
+  }
+
   function reveal() {
     const step = player.steps[player.index];
     player.revealed = true;
@@ -1255,7 +1409,7 @@
         <p class="muted" style="margin-top:14px">${inline(lesson.outputNote)}</p>
         <p class="muted">${inline(t('run', { file, cls: file.replace(/\.java$/, '') }))}</p>`;
     } else {
-      panel.innerHTML = codeView(lesson.solution, 'static');
+      panel.innerHTML = `${codeView(lesson.solution, 'static')}<button class="link" type="button" data-act="copyCode" data-copy="solution">${t('copySolution')}</button>`;
       typeOut($('.code', panel), lesson.solution, 0);
     }
   }
@@ -1330,6 +1484,10 @@
       <span>${t('templates')}</span>
       <button class="link" type="button" data-act="manageTemplates">${t('manage')}</button>
       ${switchHtml('templatesOn', JM.templates.isOn(), t('templates'))}
+    </div>
+    <div class="setting-line">
+      <span>${t('ideMode')}</span>
+      ${switchHtml('ideMode', state.ide, t('ideMode'))}
     </div>
     <div class="setting-line">
       <span>${t('askNote')}</span>
@@ -1465,7 +1623,7 @@
 
   function resetProgress() {
     if (!confirm(t('resetConfirm'))) return;
-    const keep = new Set(['jm.lang', 'jm.theme', 'jm.accent', 'jm.templates', 'jm.askNote']);
+    const keep = new Set(['jm.lang', 'jm.theme', 'jm.accent', 'jm.templates', 'jm.askNote', 'jm.ide']);
     store
       .keys('jm.')
       .filter(key => !key.startsWith('jm.sync.') && !keep.has(key))
@@ -1733,6 +1891,37 @@ ${result.output}`.trim(), 'error');
       case 'check':
         check();
         break;
+      case 'predictCheck':
+        predictCheck();
+        break;
+      case 'predictReveal':
+        predictReveal();
+        break;
+      case 'copyCode':
+        copyText(target.dataset.copy === 'solution' ? player.steps[player.index].lesson.solution : player.steps[player.index].lesson.starter, target);
+        break;
+      case 'copySnippets': {
+        const text = await (await fetch('templates/java-daw.code-snippets')).text();
+        copyText(text, target);
+        break;
+      }
+      case 'copyEditor':
+        copyText(player.editor ? player.editor.value() : '', target);
+        break;
+      case 'ideMode':
+        state.ide = !state.ide;
+        store.set('jm.ide', state.ide ? 'on' : 'off');
+        target.setAttribute('aria-checked', String(state.ide));
+        if (player?.steps[player.index]?.kind === 'practice') renderStep(0);
+        break;
+      case 'planCheck': {
+        const done = new Set(store.getJSON('jm.planDone', []));
+        if (done.has(target.dataset.day)) done.delete(target.dataset.day);
+        else done.add(target.dataset.day);
+        store.setJSON('jm.planDone', [...done]);
+        renderPlan(target.dataset.day);
+        break;
+      }
       case 'reveal':
         reveal();
         break;
@@ -1747,7 +1936,7 @@ ${result.output}`.trim(), 'error');
         player.editor.set(player.steps[player.index].lesson.starter);
         break;
       case 'download':
-        download(player.editor.value(), player.steps[player.index].lesson.filename);
+        download(player.editor ? player.editor.value() : player.steps[player.index].lesson.starter, player.steps[player.index].lesson.filename);
         break;
       case 'runJava':
         await runJava(target);
@@ -1986,7 +2175,8 @@ ${result.output}`.trim(), 'error');
     const step = player.steps[player.index];
     const inEditor = player.editor && document.activeElement === player.editor.input;
     const multiline = step.kind === 'practice' || step.item?.code?.includes('\n');
-    hint.textContent = inEditor && multiline ? 'Ctrl ↵' : '↵';
+    const inPredict = document.activeElement?.dataset?.role === 'predict';
+    hint.textContent = (inEditor && multiline) || inPredict ? 'Ctrl ↵' : '↵';
   }
   document.addEventListener('focusin', updateKeyHint);
   document.addEventListener('focusout', () => setTimeout(updateKeyHint));
