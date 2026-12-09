@@ -3054,3 +3054,136 @@ body.with-drawer .dock {
 @media (max-width: 560px) {
   .plan-label { min-width: 100%; }
 }
+
+/* Predict the output -------------------------------------------------------- */
+.predict-input.runner-input {
+  margin-top: 16px;
+  max-height: 160px;
+  font-size: 15px;
+  padding: 10px 12px;
+}
+.predict-input.shake {
+  animation: shake 0.4s;
+  border-color: var(--red, #e5394a);
+}
+#answer .lines {
+  margin-top: 12px;
+}
+
+/* Practice in my IDE ------------------------------------------------------- */
+.ide-box {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 18px 20px;
+}
+.ide-steps {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.ide-steps li + li {
+  margin-top: 6px;
+}
+.ide-box .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Plan -------------------------------------------------------------------- */
+.plan-intro {
+  margin: -6px 0 18px;
+}
+.plan-phase {
+  margin: 28px 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.plan-date {
+  display: inline-block;
+  min-width: 92px;
+  margin-right: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+.plan-badge {
+  margin-left: 10px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+  vertical-align: 2px;
+}
+.plan-badge.late {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.topic.finished .topic-head .name {
+  color: var(--muted);
+}
+.topic.rest {
+  opacity: 0.6;
+}
+.plan-note {
+  padding: 4px 14px 12px;
+}
+.plan-actions {
+  display: flex;
+  gap: 10px;
+  padding: 6px 14px 10px;
+}
+.plan-check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 6px 14px 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.plan-check input {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  cursor: pointer;
+}
+.plan-check.on {
+  border-style: solid;
+  border-color: var(--accent);
+}
+.plan-check input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 4px var(--bg);
+}
+.plan-setup {
+  margin: 4px 14px 10px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.plan-setup li + li {
+  margin-top: 10px;
+}
+.plan-setup .switch {
+  vertical-align: middle;
+  margin: 0 6px;
+}
+.plan-setup .plan-chip {
+  margin-left: 6px;
+  padding: 3px 12px;
+}
